@@ -1,70 +1,415 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🌱</text></svg>">
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>mm's hi</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Lobster&display=swap" rel="stylesheet">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Minesweeper</title>
   <style>
-    
-    /* CSS goes here. It decides how things look. */
-    body {
-  background: #fff7ed;background: linear-gradient(135deg, #fde68a, #fca5a5);
-  min-height: 100vh;
-      
-  max-width: 40rem;
-  margin: 3rem auto;
-  padding: 0 1rem;
-  text-align: center;
-}
-h1 {
-  color: #00ff44;
-}
-    body {
-      font-family: "Lobster", sans-serif;
-      margin: 2rem;
+    :root {
+      --bg-color: #1e1e24;
+      --panel-bg: #2b2b36;
+      --cell-hidden: #4a4a5e;
+      --cell-hover: #5c5c75;
+      --cell-revealed: #25252e;
+      --border-light: #6a6a85;
+      --border-dark: #18181f;
+      --text-color: #ffffff;
     }
-    a {
-  color: #ea580c;
-  padding: 0 0.2em;
-  border-radius: 0.3em;
-  transition: background 0.2s, color 0.2s;
-}
-a:hover {
-  background: #ea580c;
-  color: white;
-}
-    
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 20px;
+      user-select: none;
+    }
+
+    h1 {
+      margin-bottom: 16px;
+      font-size: 2rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+
+    .controls {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .btn {
+      background-color: var(--panel-bg);
+      color: var(--text-color);
+      border: 1px solid var(--border-light);
+      padding: 8px 16px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: background-color 0.2s;
+    }
+
+    .btn:hover, .btn.active {
+      background-color: var(--cell-hover);
+    }
+
+    .game-container {
+      background-color: var(--panel-bg);
+      padding: 16px;
+      border-radius: 8px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .status-bar {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background-color: var(--bg-color);
+      padding: 10px 16px;
+      border-radius: 4px;
+      margin-bottom: 16px;
+      font-size: 1.25rem;
+      font-weight: bold;
+      font-variant-numeric: tabular-nums;
+    }
+
+    #reset-btn {
+      font-size: 1.4rem;
+      background: none;
+      border: none;
+      cursor: pointer;
+      transition: transform 0.1s;
+    }
+
+    #reset-btn:active {
+      transform: scale(0.9);
+    }
+
+    #board {
+      display: grid;
+      gap: 2px;
+      background-color: var(--border-dark);
+      border: 3px solid var(--border-dark);
+    }
+
+    .cell {
+      width: 30px;
+      height: 30px;
+      background-color: var(--cell-hidden);
+      border-top: 2px solid var(--border-light);
+      border-left: 2px solid var(--border-light);
+      border-right: 2px solid var(--border-dark);
+      border-bottom: 2px solid var(--border-dark);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+
+    .cell:hover:not(.revealed) {
+      background-color: var(--cell-hover);
+    }
+
+    .cell.revealed {
+      background-color: var(--cell-revealed);
+      border: 1px solid #32323e;
+      cursor: default;
+    }
+
+    .cell.mine {
+      background-color: #d9383a;
+    }
+
+    /* Classic Minesweeper Number Colors */
+    .n1 { color: #4da6ff; }
+    .n2 { color: #5cd65c; }
+    .n3 { color: #ff5c5c; }
+    .n4 { color: #b366ff; }
+    .n5 { color: #ff9933; }
+    .n6 { color: #33cccc; }
+    .n7 { color: #ffffff; }
+    .n8 { color: #a6a6a6; }
+
+    #message {
+      margin-top: 14px;
+      font-size: 1.1rem;
+      font-weight: bold;
+      height: 24px;
+    }
   </style>
 </head>
 <body>
-  <!-- HTML goes here. It decides what's on the page. -->
-  <h1>hi</h1>
-  <p>hey hey hey</p>
-  <p>hello hello hello</p>
-  <p>hallo hallo hallo a b c d e f g h i j k l m n o p q r s t u v w x y z</p>
-  <ul>
-    <li>bye</li>
-    <li>zaijian</li>
-    <li>zaijian😂</li>
-  </ul>
-  <p>y <a href="https://www.youtube.com"></a></p>
-  
-    <button>Surprise me</button>
 
+  <h1>Minesweeper</h1>
+
+  <div class="controls">
+    <button class="btn active" data-diff="beginner">Beginner (9×9)</button>
+    <button class="btn" data-diff="intermediate">Intermediate (16×16)</button>
+    <button class="btn" data-diff="expert">Expert (16×30)</button>
+  </div>
+
+  <div class="game-container">
+    <div class="status-bar">
+      <div id="mine-count">💣 010</div>
+      <button id="reset-btn" title="Restart Game">🙂</button>
+      <div id="timer">⏱️ 000</div>
+    </div>
+
+    <div id="board"></div>
+    <div id="message"></div>
+  </div>
 
   <script>
-    // JavaScript goes here. It makes things happen.
-    const button = document.querySelector("button")
-button.addEventListener("click", () => {
-  document.body.style.background = "lightpink"
-  
-})
+    const DIFFICULTIES = {
+      beginner: { rows: 9, cols: 9, mines: 10 },
+      intermediate: { rows: 16, cols: 16, mines: 40 },
+      expert: { rows: 16, cols: 30, mines: 99 }
+    };
 
+    let currentDiff = 'beginner';
+    let rows, cols, totalMines;
+    let grid = [];
+    let isGameOver = false;
+    let isFirstClick = true;
+    let flagsPlaced = 0;
+    let revealedCount = 0;
+    let timerInterval = null;
+    let seconds = 0;
 
+    const boardEl = document.getElementById('board');
+    const mineCountEl = document.getElementById('mine-count');
+    const timerEl = document.getElementById('timer');
+    const resetBtn = document.getElementById('reset-btn');
+    const messageEl = document.getElementById('message');
+
+    // Difficulty button switching
+    document.querySelectorAll('.controls .btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.controls .btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentDiff = btn.dataset.diff;
+        initGame();
+      });
+    });
+
+    resetBtn.addEventListener('click', initGame);
+
+    function initGame() {
+      const config = DIFFICULTIES[currentDiff];
+      rows = config.rows;
+      cols = config.cols;
+      totalMines = config.mines;
+
+      grid = [];
+      isGameOver = false;
+      isFirstClick = true;
+      flagsPlaced = 0;
+      revealedCount = 0;
+      seconds = 0;
+
+      clearInterval(timerInterval);
+      timerInterval = null;
+      timerEl.textContent = '⏱️ 000';
+      resetBtn.textContent = '🙂';
+      messageEl.textContent = '';
+      updateMineCounter();
+
+      buildBoard();
+    }
+
+    function buildBoard() {
+      boardEl.innerHTML = '';
+      boardEl.style.gridTemplateColumns = `repeat(${cols}, 30px)`;
+
+      for (let r = 0; r < rows; r++) {
+        const rowArr = [];
+        for (let c = 0; c < cols; c++) {
+          const cellEl = document.createElement('div');
+          cellEl.className = 'cell';
+          cellEl.dataset.row = r;
+          cellEl.dataset.col = c;
+
+          cellEl.addEventListener('click', () => handleLeftClick(r, c));
+          cellEl.addEventListener('contextmenu', (e) => {
+            e.preventDefault();
+            handleRightClick(r, c);
+          });
+
+          boardEl.appendChild(cellEl);
+          rowArr.push({
+            r, c,
+            isMine: false,
+            isRevealed: false,
+            isFlagged: false,
+            neighborMines: 0,
+            el: cellEl
+          });
+        }
+        grid.push(rowArr);
+      }
+    }
+
+    // Place mines AFTER the first click so the user never hits a mine immediately
+    function placeMines(safeRow, safeCol) {
+      let placed = 0;
+      while (placed < totalMines) {
+        const r = Math.floor(Math.random() * rows);
+        const c = Math.floor(Math.random() * cols);
+
+        // Keep the first clicked cell and its immediate neighbors mine-free
+        const isSafeZone = Math.abs(r - safeRow) <= 1 && Math.abs(c - safeCol) <= 1;
+
+        if (!grid[r][c].isMine && !isSafeZone) {
+          grid[r][c].isMine = true;
+          placed++;
+        }
+      }
+
+      // Calculate adjacent mine counts
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          if (!grid[r][c].isMine) {
+            grid[r][c].neighborMines = getNeighbors(r, c).filter(n => n.isMine).length;
+          }
+        }
+      }
+    }
+
+    function getNeighbors(r, c) {
+      const neighbors = [];
+      for (let dr = -1; dr <= 1; dr++) {
+        for (let dc = -1; dc <= 1; dc++) {
+          if (dr === 0 && dc === 0) continue;
+          const nr = r + dr;
+          const nc = c + dc;
+          if (nr >= 0 && nr < rows && nc >= 0 && nc < cols) {
+            neighbors.push(grid[nr][nc]);
+          }
+        }
+      }
+      return neighbors;
+    }
+
+    function startTimer() {
+      timerInterval = setInterval(() => {
+        seconds++;
+        timerEl.textContent = `⏱️ ${String(Math.min(seconds, 999)).padStart(3, '0')}`;
+      }, 1000);
+    }
+
+    function updateMineCounter() {
+      const remaining = totalMines - flagsPlaced;
+      mineCountEl.textContent = `💣 ${String(remaining).padStart(3, '0')}`;
+    }
+
+    function handleLeftClick(r, c) {
+      if (isGameOver) return;
+      const cell = grid[r][c];
+      if (cell.isRevealed || cell.isFlagged) return;
+
+      if (isFirstClick) {
+        isFirstClick = false;
+        placeMines(r, c);
+        startTimer();
+      }
+
+      if (cell.isMine) {
+        triggerGameOver(false, cell);
+        return;
+      }
+
+      revealCell(r, c);
+      checkWin();
+    }
+
+    function handleRightClick(r, c) {
+      if (isGameOver) return;
+      const cell = grid[r][c];
+      if (cell.isRevealed) return;
+
+      cell.isFlagged = !cell.isFlagged;
+      cell.el.textContent = cell.isFlagged ? '🚩' : '';
+      flagsPlaced += cell.isFlagged ? 1 : -1;
+      updateMineCounter();
+    }
+
+    function revealCell(r, c) {
+      const cell = grid[r][c];
+      if (cell.isRevealed || cell.isFlagged) return;
+
+      cell.isRevealed = true;
+      cell.el.classList.add('revealed');
+      revealedCount++;
+
+      if (cell.neighborMines > 0) {
+        cell.el.textContent = cell.neighborMines;
+        cell.el.classList.add(`n${cell.neighborMines}`);
+      } else {
+        // Flood-fill empty cells recursively
+        getNeighbors(r, c).forEach(n => revealCell(n.r, n.c));
+      }
+    }
+
+    function checkWin() {
+      const totalSafeCells = rows * cols - totalMines;
+      if (revealedCount === totalSafeCells) {
+        triggerGameOver(true);
+      }
+    }
+
+    function triggerGameOver(won, explodedCell = null) {
+      isGameOver = true;
+      clearInterval(timerInterval);
+
+      if (won) {
+        resetBtn.textContent = '😎';
+        messageEl.textContent = 'You cleared the minefield!';
+        messageEl.style.color = '#5cd65c';
+        // Flag all remaining mines
+        grid.flat().forEach(cell => {
+          if (cell.isMine && !cell.isFlagged) {
+            cell.el.textContent = '🚩';
+          }
+        });
+        flagsPlaced = totalMines;
+        updateMineCounter();
+      } else {
+        resetBtn.textContent = '😵';
+        messageEl.textContent = 'Boom! Game Over.';
+        messageEl.style.color = '#ff5c5c';
+        // Reveal all mines
+        grid.flat().forEach(cell => {
+          if (cell.isMine) {
+            cell.el.classList.add('revealed');
+            cell.el.textContent = '💣';
+          } else if (cell.isFlagged) {
+            cell.el.textContent = '❌'; // Wrong flag marker
+          }
+        });
+        if (explodedCell) {
+          explodedCell.el.classList.add('mine');
+        }
+      }
+    }
+
+    // Start game on load
+    initGame();
   </script>
 </body>
 </html>
